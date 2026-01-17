@@ -1,0 +1,623 @@
+/* ============================================
+   Prüfstand Dashboard - Industrial Global Styles
+   ============================================ */
+
+/* Google Font Import - Industrial Monospace */
+
+/* Import Theme Variables */
+@import './theme.css';
+
+/* Tailwind Directives */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================
+   Reset & Base Styles
+   ============================================ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Helvetica', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 400;
+  background: var(--bg-gradient);
+  color: var(--text-primary);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* ============================================
+   Typography - Industrial
+   ============================================ */
+h1, h2, h3, h4, h5, h6 {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+/* Monospace for data/numbers */
+.mono, .data-value, .gauge-value {
+  font-family: ui-monospace, 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+}
+
+/* ============================================
+   Links
+   ============================================ */
+a {
+  font-weight: 500;
+  color: var(--color-blue);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+a:hover {
+  color: var(--color-cyan);
+}
+
+/* ============================================
+   Form Elements - Industrial Style
+   ============================================ */
+input, button, select, textarea {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: inherit;
+  color: inherit;
+  outline: none;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+input[type="range"] {
+  cursor: pointer;
+}
+
+/* ============================================
+   Scrollbar - Industrial
+   ============================================ */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--metal-dark);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--metal-light);
+  border-radius: 2px;
+  border: 1px solid var(--metal-dark);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--glass-border);
+}
+
+/* Light mode scrollbar */
+[data-theme="light"] ::-webkit-scrollbar-track {
+  background: var(--metal-mid);
+}
+
+[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: var(--metal-dark);
+  border-color: var(--metal-mid);
+}
+
+/* ============================================
+   Selection
+   ============================================ */
+::selection {
+  background: var(--color-blue);
+  color: white;
+}
+
+/* ============================================
+   Theme Toggle Button - Industrial
+   ============================================ */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  background: var(--metal-mid);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm), var(--shadow-inset);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 16px;
+}
+
+.theme-toggle:hover {
+  background: var(--metal-light);
+  transform: translateY(-1px);
+}
+
+.theme-toggle:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-inset);
+}
+
+/* ============================================
+   Industrial Panel Base
+   ============================================ */
+.industrial-panel {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 4px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+}
+
+.industrial-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--metal-highlight);
+}
+
+/* ============================================
+   Industrial Button Base
+   ============================================ */
+.industrial-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  background: linear-gradient(180deg, var(--metal-light) 0%, var(--metal-mid) 100%);
+  border: 1px solid var(--glass-border);
+  border-radius: 3px;
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: var(--shadow-sm), 
+              inset 0 1px 0 var(--metal-highlight);
+}
+
+.industrial-btn:hover {
+  background: linear-gradient(180deg, var(--metal-mid) 0%, var(--metal-light) 100%);
+}
+
+.industrial-btn:active {
+  box-shadow: var(--shadow-inset);
+  transform: translateY(1px);
+}
+
+.industrial-btn.active {
+  background: linear-gradient(180deg, var(--color-blue) 0%, #006699 100%);
+  border-color: var(--color-blue);
+  color: white;
+}
+
+.industrial-btn.danger {
+  background: linear-gradient(180deg, var(--color-red) 0%, #991b1b 100%);
+  border-color: var(--color-red);
+  color: white;
+}
+
+/* ============================================
+   Utility Classes - Industrial
+   ============================================ */
+.text-primary { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-dim { color: var(--text-dim); }
+
+.text-blue { color: var(--color-blue); }
+.text-cyan { color: var(--color-cyan); }
+.text-green { color: var(--color-green); }
+.text-purple { color: var(--color-purple); }
+.text-orange { color: var(--color-orange); }
+.text-red { color: var(--color-red); }
+
+.bg-metal {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+}
+
+/* LCD Display Style */
+.lcd-display {
+  background: var(--lcd-bg);
+  color: var(--lcd-text);
+  font-family: 'JetBrains Mono', monospace;
+  padding: 8px 12px;
+  border-radius: 2px;
+  border: 2px solid var(--metal-dark);
+  box-shadow: var(--shadow-inset);
+}
+
+/* ============================================
+   Animations - Industrial (Subtle)
+   ============================================ */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { 
+    opacity: 0; 
+    transform: translateY(10px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* Signal light animation */
+@keyframes signalPulse {
+  0%, 100% { 
+    box-shadow: 0 0 4px currentColor; 
+  }
+  50% { 
+    box-shadow: 0 0 12px currentColor, 0 0 20px currentColor; 
+  }
+}
+
+/* ============================================
+   Component Transitions for Theme Switch
+   ============================================ */
+.dashboard-wrapper,
+.dashboard-header,
+.dashboard-footer,
+.dashboard-stats,
+.gauge-container,
+.status-log,
+.bottom-menu-panel,
+.bottom-menu-bar,
+.menu-btn {
+  transition: background 0.3s ease, 
+              border-color 0.3s ease, 
+              color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+/* ============================================
+   Industrial Status Indicators
+   ============================================ */
+.status-indicator {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.3),
+              0 0 4px currentColor;
+}
+
+.status-indicator.run {
+  background: radial-gradient(circle at 30% 30%, #4ade80, var(--signal-run));
+  color: var(--signal-run);
+  animation: signalPulse 2s ease-in-out infinite;
+}
+
+.status-indicator.warning {
+  background: radial-gradient(circle at 30% 30%, #fbbf24, var(--signal-warning));
+  color: var(--signal-warning);
+  animation: signalPulse 1s ease-in-out infinite;
+}
+
+.status-indicator.error {
+  background: radial-gradient(circle at 30% 30%, #f87171, var(--signal-error));
+  color: var(--signal-error);
+  animation: blink 0.5s ease-in-out infinite;
+}
+
+.status-indicator.standby {
+  background: radial-gradient(circle at 30% 30%, #60a5fa, var(--signal-standby));
+  color: var(--signal-standby);
+}
+
+.status-indicator.off {
+  background: radial-gradient(circle at 30% 30%, #6b7280, #374151);
+  color: #374151;
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================
+   Gauge SVG Styles - Theme-aware
+   ============================================ */
+
+/* Gauge Container */
+.gauge-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.gauge-container.small { max-width: 120px; }
+.gauge-container.medium { max-width: 160px; }
+.gauge-container.large { max-width: 200px; }
+
+/* Gauge Title */
+.gauge-title {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+.gauge-container.small .gauge-title { font-size: 9px; }
+.gauge-container.large .gauge-title { font-size: 12px; }
+
+/* SVG Wrapper */
+.gauge-svg-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.gauge-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Outer Ring - Light Mode friendly */
+.gauge-outer-ring {
+  fill: var(--gauge-face-bg);
+  stroke: var(--gauge-outer-ring-stroke);
+  stroke-width: 2;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+/* Track Background */
+.gauge-track-bg {
+  fill: none;
+  stroke: var(--gauge-track-bg);
+  stroke-width: 16;
+  stroke-linecap: round;
+}
+
+.gauge-container.small .gauge-track-bg { stroke-width: 12; }
+.gauge-container.large .gauge-track-bg { stroke-width: 20; }
+
+/* Track Progress */
+.gauge-track-progress {
+  fill: none;
+  stroke-width: 16;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s ease-out;
+}
+
+.gauge-container.small .gauge-track-progress { stroke-width: 12; }
+.gauge-container.large .gauge-track-progress { stroke-width: 20; }
+
+.gauge-track-progress.warning {
+  filter: drop-shadow(0 0 8px var(--glow-orange));
+}
+
+.gauge-track-progress.danger {
+  filter: drop-shadow(0 0 12px var(--glow-red));
+}
+
+/* Ticks */
+.gauge-tick {
+  stroke: var(--gauge-tick-color);
+  stroke-width: 1;
+}
+
+.gauge-tick.major {
+  stroke: var(--gauge-tick-major-color);
+  stroke-width: 2;
+}
+
+.gauge-tick.warning {
+  stroke: var(--color-orange);
+}
+
+.gauge-tick.danger {
+  stroke: var(--color-red);
+}
+
+/* Tick Labels */
+.gauge-tick-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  fill: var(--gauge-tick-label-color);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.gauge-container.small .gauge-tick-label { font-size: 8px; }
+.gauge-container.large .gauge-tick-label { font-size: 12px; }
+
+.gauge-tick-label.warning {
+  fill: var(--color-orange);
+}
+
+.gauge-tick-label.danger {
+  fill: var(--color-red);
+}
+
+/* Needle */
+.gauge-needle-group {
+  transition: transform 0.3s ease-out;
+}
+
+.gauge-needle {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+}
+
+.gauge-needle-glow {
+  opacity: 0.3;
+  filter: blur(2px);
+}
+
+.gauge-needle-glow.warning {
+  opacity: 0.5;
+}
+
+.gauge-needle-glow.danger {
+  opacity: 0.6;
+  animation: needlePulse 1s ease-in-out infinite;
+}
+
+@keyframes needlePulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.8; }
+}
+
+/* Center Hub */
+.gauge-center-hub-outer {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+
+.gauge-center-hub-inner {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.1));
+}
+
+/* Digital Display */
+.gauge-digital-display {
+  position: absolute;
+  bottom: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  background: var(--lcd-bg);
+  padding: 4px 10px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.gauge-container.small .gauge-digital-display {
+  padding: 2px 6px;
+  bottom: 15%;
+}
+
+.gauge-container.large .gauge-digital-display {
+  padding: 6px 14px;
+  bottom: 20%;
+}
+
+.gauge-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.gauge-container.small .gauge-value { font-size: 14px; }
+.gauge-container.large .gauge-value { font-size: 24px; }
+
+.gauge-value.text-large {
+  font-size: 20px;
+}
+
+.gauge-container.small .gauge-value.text-large { font-size: 16px; }
+.gauge-container.large .gauge-value.text-large { font-size: 28px; }
+
+.gauge-unit {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--lcd-text);
+  opacity: 0.7;
+}
+
+.gauge-container.small .gauge-unit { font-size: 8px; }
+.gauge-container.large .gauge-unit { font-size: 12px; }
+
+/* Warning Alert */
+.gauge-warning-alert {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: all 0.2s ease;
+}
+
+.gauge-warning-alert.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.gauge-warning-alert.warning {
+  background: rgba(255, 123, 0, 0.15);
+  color: var(--color-orange);
+  border: 1px solid var(--color-orange);
+}
+
+.gauge-warning-alert.danger {
+  background: rgba(220, 38, 38, 0.15);
+  color: var(--color-red);
+  border: 1px solid var(--color-red);
+  animation: alertPulse 1s ease-in-out infinite;
+}
+
+.gauge-warning-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: blink 0.5s ease-in-out infinite;
+}
+
+@keyframes alertPulse {
+  0%, 100% { 
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); 
+  }
+  50% { 
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0); 
+  }
+}
+
+/* Sensor ID Badge */
+.gauge-sensor-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text-dim);
+  background: var(--metal-mid);
+  padding: 1px 4px;
+  border-radius: 2px;
+  border: 1px solid var(--glass-border);
+}

@@ -1,0 +1,227 @@
+/* ============================================
+   BremseBalken - Horizontale Balken Styles
+   Equalizer-Style für KWB1/KWB2
+   Platzsparende horizontale Darstellung
+   ============================================ */
+
+/* ============================================
+   HORIZONTALE VERSION (Standard)
+   ============================================ */
+.bremse-balken--horizontal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: linear-gradient(180deg, var(--metal-light) 0%, var(--metal-mid) 50%, var(--metal-dark) 100%);
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  padding: 10px 14px;
+  min-width: 120px;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-md),
+              inset 0 1px 0 var(--metal-highlight),
+              inset 0 -1px 0 var(--metal-shadow);
+}
+
+.bremse-balken--horizontal:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Größen */
+.bremse-balken--horizontal.small {
+  padding: 6px 10px;
+  min-width: 100px;
+  gap: 4px;
+}
+
+.bremse-balken--horizontal.large {
+  padding: 12px 18px;
+  min-width: 160px;
+  gap: 8px;
+}
+
+/* Header: Label + Wert */
+.bremse-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bremse-label {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.bremse-balken--horizontal.small .bremse-label {
+  font-size: 9px;
+}
+
+.bremse-balken--horizontal.large .bremse-label {
+  font-size: 12px;
+}
+
+/* Wert-Anzeige */
+.bremse-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.bremse-balken--horizontal.small .bremse-value {
+  font-size: 14px;
+}
+
+.bremse-balken--horizontal.large .bremse-value {
+  font-size: 20px;
+}
+
+.bremse-value.warning {
+  text-shadow: 0 0 8px rgba(255, 152, 0, 0.5);
+}
+
+.bremse-value.danger {
+  text-shadow: 0 0 10px rgba(244, 67, 54, 0.6);
+  animation: pulseText 1s ease-in-out infinite;
+}
+
+@keyframes pulseText {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+.bremse-unit {
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text-dim);
+  text-transform: lowercase;
+}
+
+.bremse-balken--horizontal.small .bremse-unit {
+  font-size: 8px;
+}
+
+.bremse-balken--horizontal.large .bremse-unit {
+  font-size: 10px;
+}
+
+/* Bar Container */
+.bremse-bar-container {
+  position: relative;
+  width: 100%;
+  height: 16px;
+  background: var(--bar-track-bg);
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--bar-track-shadow);
+}
+
+.bremse-balken--horizontal.small .bremse-bar-container {
+  height: 12px;
+}
+
+.bremse-balken--horizontal.large .bremse-bar-container {
+  height: 20px;
+}
+
+/* Hintergrund-Zonen (horizontal) */
+.bremse-zones-horizontal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+}
+
+.bremse-zone-h {
+  flex-shrink: 0;
+}
+
+/* Füllbalken (horizontal) */
+.bremse-fill-h {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  transition: width 0.3s ease-out;
+  border-radius: 2px 0 0 2px;
+}
+
+/* Glow-Effekt bei Warnung/Gefahr */
+.bremse-fill-h.warning {
+  box-shadow: 0 0 10px rgba(255, 152, 0, 0.5),
+              inset 0 0 8px rgba(255, 152, 0, 0.3);
+}
+
+.bremse-fill-h.danger {
+  box-shadow: 0 0 15px rgba(244, 67, 54, 0.6),
+              inset 0 0 10px rgba(244, 67, 54, 0.4);
+  animation: pulseDanger 1s ease-in-out infinite;
+}
+
+@keyframes pulseDanger {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(244, 67, 54, 0.6),
+                inset 0 0 10px rgba(244, 67, 54, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(244, 67, 54, 0.8),
+                inset 0 0 15px rgba(244, 67, 54, 0.5);
+  }
+}
+
+/* Schwellwert-Linien (horizontal) */
+.bremse-threshold-h {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.bremse-threshold-h.warning {
+  background: rgba(255, 152, 0, 0.4);
+}
+
+/* Skala (horizontal) */
+.bremse-scale-h {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.bremse-scale-h span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  color: var(--text-dim);
+  line-height: 1;
+}
+
+.bremse-balken--horizontal.large .bremse-scale-h span {
+  font-size: 9px;
+}
+
+/* ============================================
+   LEGACY VERTIKALE VERSION (falls noch benötigt)
+   ============================================ */
+.bremse-balken:not(.bremse-balken--horizontal) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(180deg, var(--metal-light) 0%, var(--metal-mid) 50%, var(--metal-dark) 100%);
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  padding: 12px 16px;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-md),
+              inset 0 1px 0 var(--metal-highlight),
+              inset 0 -1px 0 var(--metal-shadow);
+}

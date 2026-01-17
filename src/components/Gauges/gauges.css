@@ -1,0 +1,462 @@
+/* ============================================
+   GaugeGrid Layout Styles
+   Prüfstand Dashboard - Professionelles HMI
+   
+   LAYOUT (1024px+):
+   ┌────────────────────────────────────────────────────────────────────────┐
+   │  LINKS (6 Gauges)      │    MITTE (Motor+Balken)  │  RECHTS (2 Gauges) │
+   │  ┌─────┬─────┬─────┐   │   ┌─────────────────┐    │  ┌─────────────┐  │
+   │  │ K1  │ K2  │ Sys │   │   │   ANTRIEBMOTOR  │    │  │  Ausgleich  │  │
+   │  ├─────┼─────┼─────┤   │   │     (medium)    │    │  ├─────────────┤  │
+   │  │EDiff│T.Hyd│T.Rad│   │   ├────────┬────────┤    │  │  Auslastung │  │
+   │  └─────┴─────┴─────┘   │   │  KWB1  │  KWB2  │    │  └─────────────┘  │
+   │                        │   ├────────┼────────┤    │                   │
+   │                        │   │  DK1   │  DK2   │    │                   │
+   │                        │   └────────┴────────┘    │                   │
+   └────────────────────────────────────────────────────────────────────────┘
+   
+   KEIN SCROLLEN - Alles auf einen Blick!
+   ============================================ */
+
+/* ============================================
+   HAUPTCONTAINER
+   ============================================ */
+   .gauge-grid {
+    display: flex;
+    justify-content: center;
+    align-items: stretch; /* Gleiche Höhe für alle Spalten */
+    gap: 16px;
+    width: 100%;
+    padding: 12px;
+    transition: all 0.3s ease;
+    overflow: visible !important;
+  }
+  
+  /* ============================================
+     EXPANDED MODE - 3 Spalten, unten bündig
+     ============================================ */
+  .gauge-grid.expanded {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 12px;
+    align-items: stretch;
+    justify-content: center;
+  }
+  
+  /* ============================================
+     SEKTIONEN - Flexbox mit gleicher Höhe
+     ============================================ */
+  .gauge-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: all 0.3s ease;
+    background: linear-gradient(180deg, 
+      rgba(255, 255, 255, 0.02) 0%, 
+      rgba(0, 0, 0, 0.05) 100%);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  
+  /* LINKS: 6 Gauges (3x2 Grid) */
+  .gauge-section--left {
+    flex: 0 1 auto;
+    justify-content: center;
+  }
+  
+  /* MITTE: Motor + Balken */
+  .gauge-section--center {
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between; /* Verteilt Motor und Balken */
+    min-width: 240px;
+  }
+  
+  /* RECHTS: 2 Gauges vertikal */
+  .gauge-section--right {
+    flex: 0 1 auto;
+    justify-content: center;
+  }
+  
+  /* ============================================
+     6-GAUGE GRID (Links) - 3x2 Layout
+     ============================================ */
+  .gauge-grid-6 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, auto);
+    gap: 10px;
+    justify-items: center;
+    align-items: start;
+  }
+  
+  /* ============================================
+     MOTOR (Mitte oben)
+     ============================================ */
+  .gauge-center-motor {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  
+  /* ============================================
+     BALKEN REIHEN (KWB + Drehzahl)
+     ============================================ */
+  .gauge-balken-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: stretch;
+    width: 100%;
+  }
+  
+  /* Balken nebeneinander, gleiche Breite */
+  .gauge-balken-row > * {
+    flex: 1;
+    min-width: 100px;
+    max-width: 130px;
+  }
+  
+  /* ============================================
+     RECHTE SPALTE - Vertikal gestapelt
+     ============================================ */
+  .gauge-row-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* ============================================
+     COMPACT MODE - Alles kleiner
+     ============================================ */
+  .gauge-grid.compact {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px;
+    background: linear-gradient(180deg, var(--metal-mid) 0%, var(--metal-dark) 100%);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+  }
+  
+  .gauge-grid.compact .gauge-section {
+    padding: 8px;
+    gap: 6px;
+    background: transparent;
+    border: none;
+  }
+  
+  .gauge-grid.compact .gauge-grid-6 {
+    gap: 6px;
+  }
+  
+  .gauge-grid.compact .gauge-balken-row {
+    gap: 6px;
+  }
+  
+  .gauge-grid.compact .gauge-balken-row > * {
+    min-width: 80px;
+    max-width: 100px;
+  }
+  
+  /* ============================================
+     HEIGHT-COMPACT MODE (< 750px Höhe)
+     ============================================ */
+  .gauge-grid--height-compact {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: linear-gradient(180deg, var(--metal-mid) 0%, var(--metal-dark) 100%);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    box-shadow: var(--shadow-md);
+    overflow: visible !important;
+  }
+  
+  .gauge-compact-motor {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-right: 12px;
+    border-right: 1px solid var(--glass-border);
+  }
+  
+  .gauge-compact-column {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 100px;
+    min-width: 90px;
+    max-width: 140px;
+  }
+  
+  /* ============================================
+     ANIMATION
+     ============================================ */
+  @keyframes gaugeAppear {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  
+  .gauge-section {
+    animation: gaugeAppear 0.3s ease forwards;
+  }
+  
+  .gauge-section--left { animation-delay: 0ms; }
+  .gauge-section--center { animation-delay: 50ms; }
+  .gauge-section--right { animation-delay: 100ms; }
+  
+  /* ============================================
+     RESPONSIVE - Große Bildschirme (1400px+)
+     3 Spalten nebeneinander, viel Platz
+     ============================================ */
+  @media (min-width: 1400px) {
+    .gauge-grid.expanded {
+      gap: 24px;
+      padding: 16px;
+    }
+    
+    .gauge-section {
+      padding: 16px;
+    }
+    
+    .gauge-grid-6 {
+      gap: 14px;
+    }
+    
+    .gauge-balken-row > * {
+      max-width: 150px;
+    }
+  }
+  
+  /* ============================================
+     RESPONSIVE - Normal (1024px - 1399px)
+     3 Spalten, etwas enger
+     ============================================ */
+  @media (min-width: 1024px) and (max-width: 1399px) {
+    .gauge-grid.expanded {
+      gap: 12px;
+      padding: 10px;
+    }
+    
+    .gauge-section {
+      padding: 10px;
+    }
+    
+    .gauge-grid-6 {
+      gap: 8px;
+    }
+    
+    .gauge-balken-row {
+      gap: 6px;
+    }
+    
+    .gauge-balken-row > * {
+      min-width: 90px;
+      max-width: 115px;
+    }
+  }
+  
+  /* ============================================
+     RESPONSIVE - Tablet (768px - 1023px)
+     Motor oben, Links+Rechts darunter
+     ============================================ */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .gauge-grid.expanded {
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    
+    /* Motor-Sektion ganz oben, volle Breite */
+    .gauge-section--center {
+      order: -1;
+      flex: 1 1 100%;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      padding: 12px;
+    }
+    
+    .gauge-section--center .gauge-center-motor {
+      flex: 0 0 auto;
+    }
+    
+    .gauge-section--center .gauge-balken-row {
+      flex: 0 0 auto;
+    }
+    
+    /* Links und Rechts nebeneinander */
+    .gauge-section--left,
+    .gauge-section--right {
+      flex: 1 1 45%;
+      min-width: 300px;
+    }
+    
+    .gauge-section--left {
+      align-items: center;
+    }
+    
+    .gauge-section--right {
+      align-items: center;
+    }
+    
+    .gauge-row-vertical {
+      flex-direction: row;
+      gap: 12px;
+    }
+  }
+  
+  /* ============================================
+     RESPONSIVE - Mobile (< 768px)
+     Alles untereinander
+     ============================================ */
+  @media (max-width: 767px) {
+    .gauge-grid.expanded {
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .gauge-section {
+      width: 100%;
+      max-width: 400px;
+    }
+    
+    /* Motor zuerst */
+    .gauge-section--center {
+      order: -1;
+    }
+    
+    /* 6-Grid wird 2x3 */
+    .gauge-grid-6 {
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(3, auto);
+    }
+    
+    /* Rechte Spalte horizontal */
+    .gauge-row-vertical {
+      flex-direction: row;
+      justify-content: center;
+      gap: 10px;
+    }
+    
+    /* Balken untereinander auf sehr kleinen Screens */
+    .gauge-balken-row {
+      flex-wrap: wrap;
+    }
+  }
+  
+  /* ============================================
+     RESPONSIVE - Kleine Mobile (< 480px)
+     ============================================ */
+  @media (max-width: 479px) {
+    .gauge-grid {
+      padding: 6px;
+      gap: 8px;
+    }
+    
+    .gauge-section {
+      padding: 8px;
+    }
+    
+    .gauge-grid-6 {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    
+    .gauge-balken-row {
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .gauge-balken-row > * {
+      width: 100%;
+      max-width: 200px;
+    }
+  }
+  
+  /* ============================================
+     RESPONSIVE - Kleine Bildschirmhöhe
+     ============================================ */
+  @media (max-height: 800px) {
+    .gauge-grid.expanded {
+      padding: 8px;
+      gap: 10px;
+    }
+    
+    .gauge-section {
+      padding: 8px;
+      gap: 6px;
+    }
+  }
+  
+  @media (max-height: 700px) {
+    .gauge-grid--height-compact {
+      padding: 6px 10px;
+      gap: 8px;
+    }
+    
+    .gauge-compact-column {
+      gap: 3px;
+    }
+  }
+  
+  /* ============================================
+     KRITISCH: Keine Scrollbars!
+     ============================================ */
+  .gauge-grid,
+  .gauge-grid.expanded,
+  .gauge-grid.compact,
+  .gauge-grid--height-compact,
+  .gauge-section,
+  .gauge-grid-6,
+  .gauge-balken-row,
+  .gauge-row-vertical {
+    overflow: visible !important;
+  }
+  
+  .dashboard-gauges,
+  .dashboard-main {
+    overflow: visible !important;
+  }
+  
+  /* ============================================
+     LEGACY SUPPORT - Falls alte Klassen verwendet
+     ============================================ */
+  .gauge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  
+  .gauge-row--triple {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+  
+  .gauge-bremsen-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+  }

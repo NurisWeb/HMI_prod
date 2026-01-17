@@ -1,0 +1,168 @@
+/* ============================================
+   Prüfstand Dashboard - Industrial Theme
+   Industrielles HMI-Design für Getriebeprüfstand
+   ============================================ */
+
+/* ============================================
+   CSS Variables - Light Industrial Mode (Default)
+   For well-lit industrial environments
+   ============================================ */
+:root {
+  /* Background Colors - Light Industrial */
+  --bg-dark: #d4d8dc;
+  --bg-panel: #e8ebef;
+  --bg-gradient: linear-gradient(145deg, #d4d8dc 0%, #e0e4e8 50%, #d4d8dc 100%);
+  --glass-bg: rgba(232, 235, 239, 0.95);
+  --glass-border: rgba(180, 188, 199, 0.8);
+  
+  /* Metallic Surface Colors - Light */
+  --metal-light: #f0f2f5;
+  --metal-mid: #d4d8dc;
+  --metal-dark: #b4bcc8;
+  --metal-highlight: rgba(255, 255, 255, 0.6);
+  --metal-shadow: rgba(0, 0, 0, 0.15);
+  
+  /* Text Colors - Light Industrial */
+  --text-primary: #1a1d21;
+  --text-secondary: rgba(26, 29, 33, 0.7);
+  --text-dim: rgba(26, 29, 33, 0.4);
+  
+  /* Industrial Accent Colors - Darker for contrast */
+  --color-blue: #0066aa;
+  --color-cyan: #0088aa;
+  --color-green: #008833;
+  --color-purple: #7c3aed;
+  --color-orange: #d96700;
+  --color-red: #b91c1c;
+  --color-amber: #d97706;
+  --color-yellow: #ca8a04;
+  
+  /* Signal Colors (Industrial Standard) */
+  --signal-run: #008833;
+  --signal-warning: #d96700;
+  --signal-error: #b91c1c;
+  --signal-standby: #0066aa;
+  
+  /* Glow Colors - Subtle */
+  --glow-blue: rgba(0, 102, 170, 0.2);
+  --glow-cyan: rgba(0, 136, 170, 0.2);
+  --glow-green: rgba(0, 136, 51, 0.2);
+  --glow-purple: rgba(124, 58, 237, 0.2);
+  --glow-orange: rgba(217, 103, 0, 0.25);
+  --glow-red: rgba(185, 28, 28, 0.25);
+  
+  /* Gauge specific - Light Metallic */
+  --gauge-track-bg: rgba(0, 0, 0, 0.08);
+  --gauge-hub-outer: linear-gradient(145deg, #f0f2f5 0%, #d4d8dc 100%);
+  --gauge-hub-inner: #e8ebef;
+  --gauge-needle-gradient: linear-gradient(180deg, #374151 0%, #4b5563 40%, #6b7280 100%);
+  
+  /* Gauge Ring - Light Mode (sanfter Kontrast) */
+  --gauge-outer-ring-fill: linear-gradient(145deg, #c8cfd8 0%, #e8ebef 50%, #d4dae3 100%);
+  --gauge-outer-ring-stroke: #b4bcc8;
+  --gauge-face-bg: linear-gradient(145deg, #e8ebef 0%, #f0f2f5 50%, #e0e4e8 100%);
+  --gauge-tick-color: #6b7280;
+  --gauge-tick-major-color: #4b5563;
+  --gauge-tick-label-color: #374151;
+  
+  /* LCD Display Colors - Light */
+  --lcd-bg: #1a1d21;
+  --lcd-text: #00dd77;
+  --lcd-text-dim: rgba(0, 221, 119, 0.3);
+  
+  /* Bar/Balken Track - Light Mode (sanfter) */
+  --bar-track-bg: #c8cfd8;
+  --bar-track-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15);
+  
+  /* Shadows - Light Industrial */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.2);
+  --shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.08);
+  
+  /* Borders - Industrial Bevel */
+  --border-bevel-light: 1px solid rgba(255, 255, 255, 0.4);
+  --border-bevel-dark: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+/* ============================================
+   CSS Variables - Industrial Dark Mode
+   Inspired by Siemens, Bosch Rexroth HMI panels
+   ============================================ */
+[data-theme="dark"] {
+  /* Background Colors - Industrial Dark */
+  --bg-dark: #1a1d21;
+  --bg-panel: #252830;
+  --bg-gradient: linear-gradient(145deg, #1a1d21 0%, #22262d 50%, #1a1d21 100%);
+  --glass-bg: rgba(45, 49, 57, 0.95);
+  --glass-border: rgba(70, 78, 90, 0.8);
+  
+  /* Metallic Surface Colors */
+  --metal-light: #3d4450;
+  --metal-mid: #2d3139;
+  --metal-dark: #1f2228;
+  --metal-highlight: rgba(255, 255, 255, 0.05);
+  --metal-shadow: rgba(0, 0, 0, 0.4);
+  
+  /* Text Colors - Industrial */
+  --text-primary: #e8eaed;
+  --text-secondary: rgba(232, 234, 237, 0.7);
+  --text-dim: rgba(232, 234, 237, 0.4);
+  
+  /* Industrial Accent Colors */
+  --color-blue: #0088cc;
+  --color-cyan: #00a8cc;
+  --color-green: #00b341;
+  --color-purple: #8b5cf6;
+  --color-orange: #ff7b00;
+  --color-red: #dc2626;
+  --color-amber: #f59e0b;
+  --color-yellow: #eab308;
+  
+  /* Signal Colors (Industrial Standard) */
+  --signal-run: #00b341;
+  --signal-warning: #ff7b00;
+  --signal-error: #dc2626;
+  --signal-standby: #0088cc;
+  
+  /* Glow Colors - Subtle Industrial */
+  --glow-blue: rgba(0, 136, 204, 0.3);
+  --glow-cyan: rgba(0, 168, 204, 0.3);
+  --glow-green: rgba(0, 179, 65, 0.3);
+  --glow-purple: rgba(139, 92, 246, 0.3);
+  --glow-orange: rgba(255, 123, 0, 0.35);
+  --glow-red: rgba(220, 38, 38, 0.35);
+  
+  /* Gauge specific - Metallic */
+  --gauge-track-bg: rgba(0, 0, 0, 0.4);
+  --gauge-hub-outer: linear-gradient(145deg, #4a5260 0%, #2d3139 100%);
+  --gauge-hub-inner: #1f2228;
+  --gauge-needle-gradient: linear-gradient(180deg, #e8eaed 0%, #9ca3af 40%, #6b7280 100%);
+  
+  /* Gauge Ring - Dark Mode */
+  --gauge-outer-ring-fill: linear-gradient(145deg, #2d3139 0%, #1f2228 50%, #252830 100%);
+  --gauge-outer-ring-stroke: #3d4450;
+  --gauge-face-bg: linear-gradient(145deg, #1f2228 0%, #252830 50%, #1a1d21 100%);
+  --gauge-tick-color: #6b7280;
+  --gauge-tick-major-color: #9ca3af;
+  --gauge-tick-label-color: #e8eaed;
+  
+  /* LCD Display Colors */
+  --lcd-bg: #0a0c0f;
+  --lcd-text: #00ff88;
+  --lcd-text-dim: rgba(0, 255, 136, 0.3);
+  
+  /* Bar/Balken Track - Dark Mode */
+  --bar-track-bg: #1a1d21;
+  --bar-track-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+  
+  /* Shadows - Industrial */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.6);
+  --shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+  
+  /* Borders - Industrial Bevel */
+  --border-bevel-light: 1px solid rgba(255, 255, 255, 0.08);
+  --border-bevel-dark: 1px solid rgba(0, 0, 0, 0.3);
+}

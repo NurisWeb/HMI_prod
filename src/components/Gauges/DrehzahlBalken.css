@@ -1,0 +1,203 @@
+/* ============================================
+   DrehzahlBalken - Horizontale Balken Styles
+   Equalizer-Style für Drehzahl K1/K2
+   Platzsparende horizontale Darstellung
+   Farben: Cyan/Blau (unterscheidet sich von Orange der Bremsen)
+   ============================================ */
+
+/* ============================================
+   HORIZONTALE VERSION
+   ============================================ */
+.drehzahl-balken--horizontal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: linear-gradient(180deg, var(--metal-light) 0%, var(--metal-mid) 50%, var(--metal-dark) 100%);
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  padding: 10px 14px;
+  min-width: 120px;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-md),
+              inset 0 1px 0 var(--metal-highlight),
+              inset 0 -1px 0 var(--metal-shadow);
+}
+
+.drehzahl-balken--horizontal:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Größen */
+.drehzahl-balken--horizontal.small {
+  padding: 6px 10px;
+  min-width: 100px;
+  gap: 4px;
+}
+
+.drehzahl-balken--horizontal.large {
+  padding: 12px 18px;
+  min-width: 160px;
+  gap: 8px;
+}
+
+/* Header: Label + Wert */
+.drehzahl-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.drehzahl-label {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.drehzahl-balken--horizontal.small .drehzahl-label {
+  font-size: 9px;
+}
+
+.drehzahl-balken--horizontal.large .drehzahl-label {
+  font-size: 12px;
+}
+
+/* Wert-Anzeige */
+.drehzahl-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.drehzahl-balken--horizontal.small .drehzahl-value {
+  font-size: 14px;
+}
+
+.drehzahl-balken--horizontal.large .drehzahl-value {
+  font-size: 20px;
+}
+
+/* Glow-Effekte basierend auf Level */
+.drehzahl-value.low {
+  text-shadow: 0 0 6px rgba(0, 188, 212, 0.4);
+}
+
+.drehzahl-value.mid {
+  text-shadow: 0 0 8px rgba(33, 150, 243, 0.5);
+}
+
+.drehzahl-value.high {
+  text-shadow: 0 0 10px rgba(63, 81, 181, 0.6);
+}
+
+.drehzahl-unit {
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text-dim);
+  text-transform: lowercase;
+}
+
+.drehzahl-balken--horizontal.small .drehzahl-unit {
+  font-size: 8px;
+}
+
+.drehzahl-balken--horizontal.large .drehzahl-unit {
+  font-size: 10px;
+}
+
+/* Bar Container */
+.drehzahl-bar-container {
+  position: relative;
+  width: 100%;
+  height: 16px;
+  background: var(--bar-track-bg);
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--bar-track-shadow);
+}
+
+.drehzahl-balken--horizontal.small .drehzahl-bar-container {
+  height: 12px;
+}
+
+.drehzahl-balken--horizontal.large .drehzahl-bar-container {
+  height: 20px;
+}
+
+/* Hintergrund-Zonen (horizontal) */
+.drehzahl-zones-horizontal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+}
+
+.drehzahl-zone-h {
+  flex-shrink: 0;
+}
+
+/* Füllbalken (horizontal) */
+.drehzahl-fill-h {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  transition: width 0.3s ease-out;
+  border-radius: 2px 0 0 2px;
+}
+
+/* Glow-Effekt basierend auf Level */
+.drehzahl-fill-h.low {
+  box-shadow: 0 0 8px rgba(0, 188, 212, 0.4),
+              inset 0 0 6px rgba(0, 188, 212, 0.2);
+}
+
+.drehzahl-fill-h.mid {
+  box-shadow: 0 0 10px rgba(33, 150, 243, 0.5),
+              inset 0 0 8px rgba(33, 150, 243, 0.3);
+}
+
+.drehzahl-fill-h.high {
+  box-shadow: 0 0 12px rgba(63, 81, 181, 0.6),
+              inset 0 0 10px rgba(63, 81, 181, 0.4);
+}
+
+/* Schwellwert-Linien (horizontal) */
+.drehzahl-threshold-h {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.drehzahl-threshold-h.mid {
+  background: rgba(33, 150, 243, 0.4);
+}
+
+/* Skala (horizontal) */
+.drehzahl-scale-h {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.drehzahl-scale-h span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  color: var(--text-dim);
+  line-height: 1;
+}
+
+.drehzahl-balken--horizontal.large .drehzahl-scale-h span {
+  font-size: 9px;
+}

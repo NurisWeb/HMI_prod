@@ -1,0 +1,493 @@
+so sieht der backend code aus, alle frontend calls danach anpassen:
+
+using System.Collections.Concurrent;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// CORS für Frontend-Entwicklung
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
+var app = builder.Build();
+app.UseCors();
+
+// ============================================================
+// STATE - Simuliert den ESP8266/Mega Zustand
+// ============================================================
+var state = new MockState();
+
+// ============================================================
+// API ENDPOINTS - Exakt wie im ESP8266-Code
+// ============================================================
+
+// Health Check
+app.MapGet("/api/health", () => Results.Json(new { ok = true }));
+
+// Handshake - Gibt Session-ID zurück
+app.MapGet("/api/handshake", () =>
+{
+    if (!state.MegaOnline)
+    {
+        return Results.Json(new { ok = false, error = "mega_offline" }, statusCode: 503);
+    }
+
+    var sid = state.CreateSession();
+    return Results.Json(new
+    {
+        ok = true,
+        sid = sid,
+        ttlMs = MockState.SESSION_TTL_MS,
+        megaOnline = true,
+        sessions = state.SessionCount
+    });
+});
+
+// isAlive - Keepalive für Sessions
+app.MapGet("/api/isAlive", (string? sid) =>
+{
+    if (string.IsNullOrWhiteSpace(sid))
+    {
+        return Results.Json(new { ok = false, error = "missing_sid" }, statusCode: 400);
+    }
+
+    if (!state.MegaOnline)
+    {
+        return Results.Json(new { ok = false, error = "mega_offline" }, statusCode: 503);
+    }
+
+    state.TouchSession(sid);
+    state.AliveCounter++;
+
+    return Results.Json(new
+    {
+        ok = true,
+        n = state.AliveCounter,
+        ttlMs = MockState.SESSION_TTL_MS,
+        megaOnline = true,
+        sessions = state.SessionCount
+    });
+});
+
+// Link Debug Info
+app.MapGet("/api/link", () =>
+{
+    return Results.Json(new
+    {
+        megaOnline = state.MegaOnline,
+        lastPongMs = state.LastPongMs,
+        rxLines = state.RxLines,
+        teleLines = state.TeleLines,
+        lastRxMs = state.LastRxMs,
+        lastRxLine = state.LastRxLine,
+        status = state.LinkStatus,
+        sessions = state.SessionCount,
+        ttlMs = MockState.SESSION_TTL_MS,
+        standbySent = state.StandbySent,
+        freeHeap = 32000,
+        maxFreeBlock = 28000,
+        heapFrag = 12,
+        resetReason = "External System"
+    });
+});
+
+// Prüfpläne abrufen
+app.MapGet("/api/pruefplaene", () =>
+{
+    if (string.IsNullOrEmpty(state.PlansJson))
+    {
+        return Results.Json(new { ok = false, error = "plans not ready yet" }, statusCode: 503);
+    }
+
+    return Results.Content(state.PlansJson, "application/json");
+});
+
+// ============================================================
+// COMMAND ENDPOINTS
+// ============================================================
+
+app.MapGet("/api/cmd/startManual", () =>
+{
+    if (!state.MegaOnline)
+        return Results.Json(new { ok = false, error = "mega_offline" }, statusCode: 503);
+
+    state.ManualMode = true;
+    state.LinkStatus = "startmanual_req";
+    Console.WriteLine("[MOCK] Manual Mode STARTED");
+    return Results.Json(new { ok = true });
+});
+
+app.MapGet("/api/cmd/stopManual", () =>
+{
+    if (!state.MegaOnline)
+        return Results.Json(new { ok = false, error = "mega_offline" }, statusCode: 503);
+
+    state.ManualMode = false;
+    state.LinkStatus = "stopmanual_req";
+    Console.WriteLine("[MOCK] Manual Mode STOPPED");
+    return Results.Json(new { ok = true });
+});
+
+app.MapGet("/api/cmd/setGear", (string? gear, string? sid) =>
+{
+    if (string.IsNullOrWhiteSpace(gear))
+        return Results.Json(new { ok = false, error = "missing_gear" }, statusCode: 400);
+
+    if (!state.MegaOnline)
+        return Results.Json(new { ok = false, error = "mega_offline" }, statusCode: 503);
+
+    if (!string.IsNullOrWhiteSpace(sid))
+        state.TouchSession(sid);
+
+    var g = gear.ToUpper().Trim();
+    var validGears = new[] { "N", "R", "1", "2", "3", "4", "5", "6", "7" };
+
+    if (!validGears.Contains(g))
+        return Results.Json(new { ok = false, error = "invalid_gear" }, statusCode: 400);
+
+    state.CurrentGear = g;
+    Console.WriteLine($"[MOCK] Gear set to: {g}");
+    return Results.Json(new { ok = true });
+});
+
+app.MapGet("/api/cmd/setFuMotorFreq", (string? rpm) =>
+{
+    if (!state.MegaOnline)
+        return Results.Json(new { ok = false, error = "mega_offline" }, statusCode: 503);
+
+    if (string.IsNullOrWhiteSpace(rpm))
+        return Results.Json(new { ok = false, error = "missing_rpm" }, statusCode: 400);
+
+    if (int.TryParse(rpm.Trim(), out var rpmValue))
+    {
+        state.MotorRpm = rpmValue;
+        Console.WriteLine($"[MOCK] Motor RPM set to: {rpmValue}");
+    }
+
+    state.LinkStatus = "cmd_setFuMotorFreq";
+    return Results.Json(new { ok = true });
+});
+
+app.MapGet("/api/cmd/stop", () =>
+{
+    if (!state.MegaOnline)
+        return Results.Json(new { ok = false, error = "mega_offline" }, statusCode: 503);
+
+    state.ManualMode = false;
+    state.MotorRpm = 0;
+    state.LinkStatus = "cmd_stop";
+    Console.WriteLine("[MOCK] STOP command received");
+    return Results.Json(new { ok = true });
+});
+
+app.MapGet("/api/cmd/seqsensorvalidation", () =>
+{
+    if (!state.MegaOnline)
+        return Results.Json(new { ok = false, error = "mega_offline" }, statusCode: 503);
+
+    state.LinkStatus = "seqsensorvalidation";
+    Console.WriteLine("[MOCK] Sensor Validation Sequence started");
+    return Results.Json(new { ok = true });
+});
+
+app.MapGet("/api/cmd/seqclutchoilpressuretest", () =>
+{
+    if (!state.MegaOnline)
+        return Results.Json(new { ok = false, error = "mega_offline" }, statusCode: 503);
+
+    state.LinkStatus = "seqclutchoilpressuretest";
+    Console.WriteLine("[MOCK] Clutch Oil Pressure Test started");
+    return Results.Json(new { ok = true });
+});
+
+// Generischer POST Command (mit Path-Parameter)
+app.MapPost("/api/cmd/{cmdName}", (string cmdName) =>
+{
+    Console.WriteLine($"[MOCK] Command received: {cmdName}");
+    return Results.Json(new { ok = true });
+});
+
+// POST Command mit Body
+app.MapPost("/api/cmd", async (HttpContext ctx) =>
+{
+    using var reader = new StreamReader(ctx.Request.Body);
+    var cmd = await reader.ReadToEndAsync();
+    Console.WriteLine($"[MOCK] Command (body): {cmd.Trim()}");
+    return Results.Json(new { ok = true });
+});
+
+// ============================================================
+// SSE TELEMETRY STREAM
+// ============================================================
+app.MapGet("/api/stream/telemetry", async (HttpContext ctx, CancellationToken ct) =>
+{
+    ctx.Response.Headers.Append("Content-Type", "text/event-stream");
+    ctx.Response.Headers.Append("Cache-Control", "no-cache");
+    ctx.Response.Headers.Append("Connection", "keep-alive");
+    ctx.Response.Headers.Append("Access-Control-Allow-Origin", "*");
+
+    var writer = ctx.Response.BodyWriter;
+
+    // Initial Hello Event (wie im ESP)
+    await SendSseEvent(writer, "SelaminAleykum", "{}");
+    Console.WriteLine("[MOCK] SSE Client connected");
+
+    var random = new Random();
+    var tick = 0;
+
+    try
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            tick++;
+
+            // Simuliere realistische Telemetrie-Daten
+            var telemetry = state.GenerateTelemetry(random, tick);
+            var json = JsonSerializer.Serialize(telemetry);
+
+            await SendSseEvent(writer, "telemetry", json);
+            state.TeleLines++;
+
+            // Alle 15 Sekunden Keepalive
+            if (tick % 150 == 0)
+            {
+                await SendSseEvent(writer, "keepalive", "{}");
+            }
+
+            await Task.Delay(100, ct); // 10 Hz Telemetrie
+        }
+    }
+    catch (OperationCanceledException)
+    {
+        Console.WriteLine("[MOCK] SSE Client disconnected");
+    }
+});
+
+// ============================================================
+// ADMIN ENDPOINTS (für Tests)
+// ============================================================
+
+app.MapGet("/admin/mega/online", () =>
+{
+    state.MegaOnline = true;
+    state.LastPongMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    Console.WriteLine("[MOCK] Mega set to ONLINE");
+    return Results.Json(new { megaOnline = true });
+});
+
+app.MapGet("/admin/mega/offline", () =>
+{
+    state.MegaOnline = false;
+    Console.WriteLine("[MOCK] Mega set to OFFLINE");
+    return Results.Json(new { megaOnline = false });
+});
+
+app.MapGet("/admin/state", () =>
+{
+    return Results.Json(new
+    {
+        megaOnline = state.MegaOnline,
+        manualMode = state.ManualMode,
+        currentGear = state.CurrentGear,
+        motorRpm = state.MotorRpm,
+        sessions = state.SessionCount,
+        aliveCounter = state.AliveCounter
+    });
+});
+
+// ============================================================
+// START
+// ============================================================
+
+var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
+var url = $"http://0.0.0.0:{port}";
+
+Console.WriteLine("╔══════════════════════════════════════════════════════════╗");
+Console.WriteLine("║     ESP8266 / Mega Mock-Backend für DSG-Prüfstand        ║");
+Console.WriteLine("╠══════════════════════════════════════════════════════════╣");
+Console.WriteLine($"║  Server läuft auf: {url,-38} ║");
+Console.WriteLine("╠══════════════════════════════════════════════════════════╣");
+Console.WriteLine("║  API Endpoints:                                          ║");
+Console.WriteLine("║    GET  /api/health              - Health Check          ║");
+Console.WriteLine("║    GET  /api/handshake           - Session starten       ║");
+Console.WriteLine("║    GET  /api/isAlive?sid=xxx     - Keepalive             ║");
+Console.WriteLine("║    GET  /api/link                - Debug Info            ║");
+Console.WriteLine("║    GET  /api/pruefplaene         - Prüfpläne             ║");
+Console.WriteLine("║    GET  /api/stream/telemetry    - SSE Telemetrie        ║");
+Console.WriteLine("║    GET  /api/cmd/startManual     - Manual Mode Start     ║");
+Console.WriteLine("║    GET  /api/cmd/stopManual      - Manual Mode Stop      ║");
+Console.WriteLine("║    GET  /api/cmd/setGear?gear=N  - Gang setzen           ║");
+Console.WriteLine("║    GET  /api/cmd/setFuMotorFreq?rpm=1500                 ║");
+Console.WriteLine("║    GET  /api/cmd/stop            - Stop                  ║");
+Console.WriteLine("╠══════════════════════════════════════════════════════════╣");
+Console.WriteLine("║  Admin Endpoints (für Tests):                            ║");
+Console.WriteLine("║    GET  /admin/mega/online       - Mega online setzen    ║");
+Console.WriteLine("║    GET  /admin/mega/offline      - Mega offline setzen   ║");
+Console.WriteLine("║    GET  /admin/state             - Aktueller State       ║");
+Console.WriteLine("╚══════════════════════════════════════════════════════════╝");
+
+app.Run(url);
+
+// ============================================================
+// HELPER
+// ============================================================
+
+static async Task SendSseEvent(System.IO.Pipelines.PipeWriter writer, string eventName, string data)
+{
+    var message = $"event: {eventName}\ndata: {data}\n\n";
+    var bytes = System.Text.Encoding.UTF8.GetBytes(message);
+    await writer.WriteAsync(bytes);
+    await writer.FlushAsync();
+}
+
+// ============================================================
+// MOCK STATE CLASS
+// ============================================================
+
+public class MockState
+{
+    public const int SESSION_TTL_MS = 10000;
+
+    // Mega State
+    public bool MegaOnline { get; set; } = true;
+    public long LastPongMs { get; set; } = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    public string LinkStatus { get; set; } = "mock_running";
+    public string LastRxLine { get; set; } = "esp_pong";
+    public long LastRxMs { get; set; } = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    public uint RxLines { get; set; } = 100;
+    public uint TeleLines { get; set; } = 0;
+    public bool StandbySent { get; set; } = false;
+
+    // Session Management
+    private readonly ConcurrentDictionary<string, long> _sessions = new();
+    public uint AliveCounter { get; set; } = 0;
+    public int SessionCount => _sessions.Count;
+
+    // Manual Mode State
+    public bool ManualMode { get; set; } = false;
+    public string CurrentGear { get; set; } = "N";
+    public int MotorRpm { get; set; } = 0;
+
+    // Simulated Sensor Values
+    public double OilTemp { get; set; } = 45.0;
+    public double OilPressure { get; set; } = 2.5;
+    public double ClutchPressure1 { get; set; } = 0.0;
+    public double ClutchPressure2 { get; set; } = 0.0;
+
+    // Prüfpläne (Mock-Daten)
+    public string PlansJson { get; set; } = JsonSerializer.Serialize(new
+    {
+        t = "plans",
+        plans = new[]
+        {
+            new { id = 1, name = "Sensorvalidierung", desc = "Überprüft alle Sensoren auf korrekte Werte" },
+            new { id = 2, name = "Kupplungs-Öldrucktest", desc = "Testet Öldruck beider Kupplungen" },
+            new { id = 3, name = "Gangschalttest", desc = "Schaltet durch alle Gänge" },
+            new { id = 4, name = "Temperaturtest", desc = "Überprüft Öltemperatur unter Last" },
+            new { id = 5, name = "Druckhaltetest", desc = "Prüft Druckhaltung über Zeit" }
+        }
+    });
+
+    public string CreateSession()
+    {
+        var sid = Guid.NewGuid().ToString("N")[..8];
+        _sessions[sid] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        return sid;
+    }
+
+    public void TouchSession(string sid)
+    {
+        _sessions[sid] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    }
+
+    public object GenerateTelemetry(Random rnd, int tick)
+    {
+        // Simuliere realistische Werte mit kleinen Schwankungen
+        var baseRpm = ManualMode ? MotorRpm : 0;
+
+        // Öl wird langsam wärmer wenn Motor läuft
+        if (baseRpm > 0 && OilTemp < 90)
+            OilTemp += 0.02;
+        else if (baseRpm == 0 && OilTemp > 25)
+            OilTemp -= 0.01;
+
+        // Öldruck abhängig von Drehzahl
+        OilPressure = baseRpm > 0 ? 2.0 + (baseRpm / 3000.0) * 3.0 : 0.5;
+
+        // Kupplungsdruck wenn Gang eingelegt
+        if (CurrentGear != "N")
+        {
+            ClutchPressure1 = 4.5 + rnd.NextDouble() * 0.3;
+            ClutchPressure2 = CurrentGear == "R" ? 4.2 + rnd.NextDouble() * 0.3 : 0.5;
+        }
+        else
+        {
+            ClutchPressure1 = 0.3 + rnd.NextDouble() * 0.1;
+            ClutchPressure2 = 0.3 + rnd.NextDouble() * 0.1;
+        }
+
+        return new
+        {
+            t = "tele",
+            ts = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+            tick = tick,
+
+            // Motor
+            rpm = baseRpm + (int)(rnd.NextDouble() * 20 - 10),
+            motorFreq = baseRpm / 60.0,
+
+            // Temperaturen
+            oilTemp = Math.Round(OilTemp + rnd.NextDouble() * 0.5, 1),
+            gearboxTemp = Math.Round(OilTemp - 5 + rnd.NextDouble() * 1, 1),
+
+            // Drücke (bar)
+            oilPressure = Math.Round(OilPressure + rnd.NextDouble() * 0.2, 2),
+            clutch1Pressure = Math.Round(ClutchPressure1, 2),
+            clutch2Pressure = Math.Round(ClutchPressure2, 2),
+            systemPressure = Math.Round(5.0 + rnd.NextDouble() * 0.5, 2),
+
+            // Gang
+            gear = CurrentGear,
+            gearNum = CurrentGear switch
+            {
+                "N" => 0,
+                "R" => -1,
+                _ => int.TryParse(CurrentGear, out var g) ? g : 0
+            },
+
+            // Status
+            manualMode = ManualMode,
+            clutch1Engaged = CurrentGear != "N" && CurrentGear != "R",
+            clutch2Engaged = CurrentGear == "R",
+
+            // Drehzahlen
+            inputShaftRpm = baseRpm > 0 ? (int)(baseRpm * 0.95) : 0,
+            outputShaftRpm = CurrentGear != "N" ? (int)(baseRpm * GetGearRatio(CurrentGear)) : 0,
+
+            // Errors/Warnings
+            errors = Array.Empty<string>(),
+            warnings = OilTemp > 85 ? new[] { "Öltemperatur erhöht" } : Array.Empty<string>()
+        };
+    }
+
+    private static double GetGearRatio(string gear) => gear switch
+    {
+        "1" => 0.25,
+        "2" => 0.35,
+        "3" => 0.50,
+        "4" => 0.65,
+        "5" => 0.80,
+        "6" => 0.95,
+        "7" => 1.05,
+        "R" => 0.30,
+        _ => 0
+    };
+}

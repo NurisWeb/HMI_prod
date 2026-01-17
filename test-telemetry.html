@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telemetry SSE Test</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #1a1a1a;
+      color: #fff;
+    }
+    .controls {
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      background: #0066cc;
+      color: white;
+      border: none;
+      border-radius: 4px;
+    }
+    button:hover {
+      background: #0052a3;
+    }
+    button.stop {
+      background: #cc0000;
+    }
+    button.stop:hover {
+      background: #a30000;
+    }
+    #status {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+    #status.disconnected {
+      background: #660000;
+      color: #ffaaaa;
+    }
+    #status.connecting {
+      background: #664400;
+      color: #ffddaa;
+    }
+    #status.connected {
+      background: #006600;
+      color: #aaffaa;
+    }
+    #log {
+      background: #000;
+      color: #0f0;
+      padding: 10px;
+      height: 500px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      border: 1px solid #333;
+      border-radius: 4px;
+    }
+    .log-entry {
+      margin: 2px 0;
+      padding: 2px;
+    }
+    .log-info {
+      color: #0ff;
+    }
+    .log-success {
+      color: #0f0;
+    }
+    .log-error {
+      color: #f00;
+    }
+    .log-data {
+      color: #ff0;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔴 Telemetry SSE Test</h1>
+  
+  <div class="controls">
+    <label>Backend URL: 
+      <input type="text" id="apiUrl" value="http://192.168.4.1/api/stream/telemetry" style="width: 400px; padding: 8px;">
+    </label>
+    <br><br>
+    <button onclick="startStream()">▶️ Stream starten</button>
+    <button onclick="stopStream()" class="stop">⏹️ Stream stoppen</button>
+    <button onclick="clearLog()">🗑️ Log leeren</button>
+  </div>
+
+  <div id="status" class="disconnected">
+    Status: Getrennt
+  </div>
+
+  <h3>Console Log:</h3>
+  <div id="log"></div>
+
+  <script>
+    // Globale Variable für EventSource
+    let eventSource = null;
+    let messageCount = 0;
+
+    // Status anzeigen
+    function setStatus(status, text) {
+      const statusEl = document.getElementById('status');
+      statusEl.className = status;
+      statusEl.textContent = `Status: ${text}`;
+    }
+
+    // Log-Funktion
+    function log(message, type = 'info') {
+      const logEl = document.getElementById('log');
+      const timestamp = new Date().toLocaleTimeString('de-DE');
+      const entry = document.createElement('div');
+      entry.className = `log-entry log-${type}`;
+      entry.textContent = `[${timestamp}] ${message}`;
+      logEl.appendChild(entry);
+      logEl.scrollTop = logEl.scrollHeight;
+      
+      // Auch in Browser-Console loggen
+      console.log(`[${timestamp}] ${message}`);
+    }
+
+    // Log leeren
+    function clearLog() {
+      document.getElementById('log').innerHTML = '';
+      messageCount = 0;
+      log('Log geleert', 'info');
+    }
+
+    // Stream starten
+    function startStream() {
+      // Alte Verbindung schließen falls vorhanden
+      if (eventSource) {
+        stopStream();
+      }
+
+      const url = document.getElementById('apiUrl').value;
+      
+      log(`🔄 Verbinde zu: ${url}`, 'info');
+      setStatus('connecting', 'Verbindet...');
+
+      try {
+        // EventSource erstellen
+        eventSource = new EventSource(url);
+
+        // Verbindung erfolgreich geöffnet
+        eventSource.onopen = function(event) {
+          log('✅ EventSource verbunden!', 'success');
+          log(`ReadyState: ${eventSource.readyState} (1 = OPEN)`, 'success');
+          setStatus('connected', 'Verbunden - Warte auf Daten...');
+        };
+
+        // Standard "message" Events (ohne event-Typ)
+        eventSource.onmessage = function(event) {
+          messageCount++;
+          log(`📦 MESSAGE Event #${messageCount}`, 'data');
+          log(`Raw Data: ${event.data}`, 'data');
+          
+          // Versuche JSON zu parsen
+          try {
+            const parsed = JSON.parse(event.data);
+            log(`Parsed JSON: ${JSON.stringify(parsed, null, 2)}`, 'data');
+            
+            // Prüfe auf Telemetrie-Format (t: "tele")
+            if (parsed.t === 'tele') {
+              log('✅ Telemetrie-Daten erkannt!', 'success');
+              log(`  Timestamp: ${parsed.ts}`, 'data');
+              log(`  Drücke: ${parsed.p?.length || 0} Werte`, 'data');
+              log(`  Drehzahlen: ${parsed.r?.length || 0} Werte`, 'data');
+              log(`  Status: ${parsed.s}`, 'data');
+            }
+          } catch (e) {
+            log(`⚠️ Kein JSON: ${e.message}`, 'error');
+          }
+        };
+
+        // Custom "telemetry" Event
+        eventSource.addEventListener('telemetry', function(event) {
+          messageCount++;
+          log(`📡 TELEMETRY Event #${messageCount}`, 'data');
+          log(`Raw Data: ${event.data}`, 'data');
+          
+          try {
+            const parsed = JSON.parse(event.data);
+            log(`Parsed: ${JSON.stringify(parsed, null, 2)}`, 'data');
+          } catch (e) {
+            log(`⚠️ Kein JSON: ${e.message}`, 'error');
+          }
+        });
+
+        // Keepalive Events (falls vorhanden)
+        eventSource.addEventListener('keepalive', function(event) {
+          log('💓 Keepalive empfangen', 'info');
+        });
+
+        // Fehler
+        eventSource.onerror = function(event) {
+          log('❌ EventSource Fehler!', 'error');
+          log(`ReadyState: ${eventSource.readyState} (2 = CLOSED)`, 'error');
+          log(`Event: ${JSON.stringify(event)}`, 'error');
+          
+          if (eventSource.readyState === EventSource.CLOSED) {
+            setStatus('disconnected', 'Verbindung geschlossen');
+          } else {
+            setStatus('disconnected', 'Fehler - Versucht Reconnect...');
+          }
+        };
+
+      } catch (error) {
+        log(`❌ Exception: ${error.message}`, 'error');
+        setStatus('disconnected', 'Fehler');
+      }
+    }
+
+    // Stream stoppen
+    function stopStream() {
+      if (eventSource) {
+        log('⏹️ Schließe Verbindung...', 'info');
+        eventSource.close();
+        eventSource = null;
+        setStatus('disconnected', 'Getrennt');
+        log('✅ Verbindung geschlossen', 'success');
+      } else {
+        log('⚠️ Keine aktive Verbindung', 'info');
+      }
+    }
+
+    // Cleanup bei Seite verlassen
+    window.addEventListener('beforeunload', function() {
+      if (eventSource) {
+        eventSource.close();
+      }
+    });
+
+    // Initial Log
+    log('🚀 Telemetry SSE Test bereit', 'info');
+    log('Klicke "Stream starten" um zu beginnen', 'info');
+  </script>
+</body>
+</html>

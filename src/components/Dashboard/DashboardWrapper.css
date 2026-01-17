@@ -1,0 +1,595 @@
+/* ============================================
+   Industrial Dashboard Wrapper Styles
+   Prüfstand HMI Main Container
+   ============================================ */
+
+.dashboard-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-gradient);
+  padding: 12px;
+  padding-bottom: 80px;
+  transition: padding-bottom 0.4s ease, background 0.3s ease;
+  max-width: 2200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.dashboard-wrapper.menu-open {
+  padding-bottom: 480px;
+}
+
+/* Disconnected State - Kein Footer-Padding nötig */
+.dashboard-wrapper--disconnected {
+  padding-bottom: 12px;
+}
+
+/* ============================================
+   HEADER - Industrial Control Panel Header (2x2 Grid)
+   ============================================ */
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  padding: 10px 20px;
+  background: linear-gradient(180deg, var(--metal-light) 0%, var(--metal-mid) 50%, var(--metal-dark) 100%);
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-md),
+              inset 0 1px 0 var(--metal-highlight);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  min-height: 70px;
+  max-height: 80px;
+  margin-bottom: 12px;
+}
+
+/* Durchgehender oberer Balken - Industrial Akzent */
+.dashboard-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, 
+    var(--color-cyan) 0%, 
+    var(--color-blue) 50%, 
+    var(--color-cyan) 100%);
+  border-radius: 6px 6px 0 0;
+}
+
+/* Header Left Container */
+.dashboard-header-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.dashboard-title {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.2;
+}
+
+/* ============================================
+   HEADER MENU BUTTONS - Industrial Compact Style
+   ============================================ */
+.header-menu-buttons {
+  display: flex;
+  gap: 5px;
+}
+
+.header-menu-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: linear-gradient(180deg, var(--metal-light) 0%, var(--metal-mid) 100%);
+  border: 1px solid var(--glass-border);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: var(--shadow-sm),
+              inset 0 1px 0 var(--metal-highlight);
+}
+
+.header-menu-btn:hover {
+  background: linear-gradient(180deg, var(--metal-mid) 0%, var(--metal-light) 100%);
+  border-color: var(--text-dim);
+}
+
+.header-menu-btn:active {
+  box-shadow: var(--shadow-inset);
+  transform: translateY(1px);
+}
+
+.header-menu-btn.active {
+  background: linear-gradient(180deg, var(--color-blue) 0%, #006699 100%);
+  border-color: var(--color-blue);
+  box-shadow: 0 0 8px var(--glow-blue),
+              inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.header-menu-btn-icon {
+  font-size: 10px;
+}
+
+.header-menu-btn-label {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.header-menu-btn.active .header-menu-btn-label {
+  color: white;
+}
+
+/* Header Right Container - Zwei Zeilen */
+.dashboard-header-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+/* Header Parameter Row (oben rechts) */
+.header-params {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-param {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.header-param-label {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.header-param-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lcd-text);
+  text-shadow: 0 0 4px var(--lcd-text);
+  padding: 2px 6px;
+  background: var(--lcd-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 2px;
+  min-width: 40px;
+  text-align: center;
+}
+
+.header-param-value--runtime {
+  color: var(--color-cyan);
+  text-shadow: 0 0 4px var(--glow-cyan);
+  min-width: 60px;
+}
+
+.header-param-value--temp.header-param-value--cold {
+  color: var(--color-blue);
+  text-shadow: 0 0 4px var(--glow-blue);
+}
+
+.header-param-value--temp.header-param-value--normal {
+  color: var(--color-green);
+  text-shadow: 0 0 4px var(--glow-green);
+}
+
+.header-param-value--temp.header-param-value--warning {
+  color: var(--color-orange);
+  text-shadow: 0 0 4px var(--glow-orange);
+}
+
+.header-param-value--temp.header-param-value--danger {
+  color: var(--color-red);
+  text-shadow: 0 0 4px var(--glow-red);
+  animation: tempDanger 0.5s ease infinite;
+}
+
+.header-param-value--gear {
+  color: var(--color-purple);
+  text-shadow: 0 0 6px var(--glow-purple);
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 28px;
+}
+
+/* Header Controls Row (unten rechts) */
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Verbindungsstatus */
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 4px 10px;
+  background: var(--metal-dark);
+  border: 1px solid var(--glass-border);
+  border-radius: 3px;
+}
+
+.connection-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #4ade80, var(--color-green));
+  box-shadow: 0 0 6px var(--color-green);
+  animation: signalPulse 2s infinite;
+}
+
+.connection-dot.disconnected {
+  background: radial-gradient(circle at 30% 30%, #f87171, var(--color-red));
+  box-shadow: 0 0 6px var(--color-red);
+  animation: none;
+}
+
+@keyframes signalPulse {
+  0%, 100% { 
+    opacity: 1; 
+    box-shadow: 0 0 4px var(--color-green);
+  }
+  50% { 
+    opacity: 0.7; 
+    box-shadow: 0 0 10px var(--color-green);
+  }
+}
+
+/* Datum/Uhrzeit */
+.dashboard-datetime {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--lcd-text);
+  padding: 3px 8px;
+  background: var(--lcd-bg);
+  border: 1px solid var(--metal-dark);
+  border-radius: 2px;
+  letter-spacing: 0.5px;
+}
+
+/* Theme Toggle Button */
+.theme-toggle {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, var(--metal-light) 0%, var(--metal-mid) 100%);
+  border: 1px solid var(--glass-border);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.theme-toggle:hover {
+  background: linear-gradient(180deg, var(--metal-mid) 0%, var(--metal-light) 100%);
+  border-color: var(--color-cyan);
+}
+
+.theme-toggle:active {
+  box-shadow: var(--shadow-inset);
+  transform: translateY(1px);
+}
+
+/* ============================================
+   PARAMETER-LEISTE - Subtil unter Header
+   ============================================ */
+.parameter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 8px 20px;
+  background: linear-gradient(180deg, var(--metal-dark) 0%, rgba(0, 0, 0, 0.3) 100%);
+  border: 1px solid var(--glass-border);
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  margin-bottom: 12px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.parameter-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.parameter-icon {
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+.parameter-label {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.parameter-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lcd-text);
+  text-shadow: 0 0 4px var(--lcd-text);
+  padding: 2px 8px;
+  background: var(--lcd-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 2px;
+  min-width: 60px;
+  text-align: center;
+}
+
+/* Laufzeit - Dezentes Cyan */
+.parameter-value--runtime {
+  color: var(--color-cyan);
+  text-shadow: 0 0 4px var(--glow-cyan);
+  min-width: 80px;
+}
+
+/* Temperatur-Status-Farben */
+.parameter-value--temp.parameter-value--cold {
+  color: var(--color-blue);
+  text-shadow: 0 0 4px var(--glow-blue);
+}
+
+.parameter-value--temp.parameter-value--normal {
+  color: var(--color-green);
+  text-shadow: 0 0 4px var(--glow-green);
+}
+
+.parameter-value--temp.parameter-value--warning {
+  color: var(--color-orange);
+  text-shadow: 0 0 4px var(--glow-orange);
+}
+
+.parameter-value--temp.parameter-value--danger {
+  color: var(--color-red);
+  text-shadow: 0 0 4px var(--glow-red);
+  animation: tempDanger 0.5s ease infinite;
+}
+
+@keyframes tempDanger {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Gang-Anzeige - Markant */
+.parameter-value--gear {
+  color: var(--color-purple);
+  text-shadow: 0 0 6px var(--glow-purple);
+  font-size: 16px;
+  font-weight: 700;
+  min-width: 40px;
+}
+
+/* Trennlinie zwischen Parametern */
+.parameter-divider {
+  width: 1px;
+  height: 24px;
+  background: linear-gradient(180deg, 
+    transparent 0%, 
+    var(--glass-border) 20%, 
+    var(--glass-border) 80%, 
+    transparent 100%);
+}
+
+/* ============================================
+   MAIN CONTENT
+   ============================================ */
+.dashboard-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Gauge Section */
+.dashboard-gauges {
+  transition: all 0.4s ease;
+}
+
+/* ============================================
+   FOOTER - Vereinfacht
+   ============================================ */
+.dashboard-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  background: linear-gradient(180deg, var(--metal-mid) 0%, var(--metal-dark) 100%);
+  border: 1px solid var(--glass-border);
+  border-radius: 4px;
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: auto;
+  box-shadow: var(--shadow-md),
+              inset 0 1px 0 var(--metal-highlight);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.footer-version {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.footer-status {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* ============================================
+   EMERGENCY OVERLAY - Industrial Alarm
+   ============================================ */
+.emergency-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(220, 38, 38, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: emergencyPulse 0.5s ease infinite;
+  backdrop-filter: blur(4px);
+}
+
+@keyframes emergencyPulse {
+  0%, 100% { background: rgba(220, 38, 38, 0.2); }
+  50% { background: rgba(220, 38, 38, 0.35); }
+}
+
+.emergency-content {
+  background: linear-gradient(180deg, var(--metal-mid) 0%, var(--metal-dark) 100%);
+  border: 3px solid var(--color-red);
+  border-radius: 6px;
+  padding: 40px 60px;
+  text-align: center;
+  box-shadow: var(--shadow-lg), 0 0 30px var(--glow-red);
+}
+
+.emergency-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+
+.emergency-title {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-red);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  text-shadow: 0 0 12px var(--glow-red);
+}
+
+.emergency-text {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+
+.emergency-reset-btn {
+  padding: 14px 40px;
+  background: linear-gradient(180deg, var(--color-red) 0%, #991b1b 100%);
+  border: 1px solid var(--color-red);
+  border-radius: 4px;
+  color: white;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: var(--shadow-md), 0 0 10px var(--glow-red);
+}
+
+.emergency-reset-btn:hover {
+  background: linear-gradient(180deg, #ef4444 0%, var(--color-red) 100%);
+  box-shadow: var(--shadow-lg), 0 0 20px var(--glow-red);
+}
+
+.emergency-reset-btn:active {
+  transform: translateY(1px);
+  box-shadow: var(--shadow-inset);
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 900px) {
+  .header-params {
+    gap: 8px;
+  }
+  
+  .header-param-label {
+    display: none;
+  }
+  
+  .header-controls {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-header {
+    flex-direction: column;
+    gap: 8px;
+    max-height: none;
+    min-height: auto;
+    padding: 10px 16px;
+  }
+  
+  .dashboard-header-left {
+    align-items: center;
+  }
+  
+  .dashboard-header-right {
+    align-items: center;
+  }
+  
+  .header-params {
+    justify-content: center;
+  }
+  
+  .header-controls {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  
+  .dashboard-title {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+  }
+  
+  .header-menu-btn {
+    padding: 4px 8px;
+  }
+  
+  .header-menu-btn-label {
+    font-size: 8px;
+  }
+}

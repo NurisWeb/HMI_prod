@@ -1,0 +1,300 @@
+/* ============================================
+   Industrial StatusLog Styles
+   Prüfstand Event/Message Log Display
+   ============================================ */
+
+.status-log {
+  background: linear-gradient(180deg, var(--metal-mid) 0%, var(--metal-dark) 100%);
+  border: 1px solid var(--glass-border);
+  border-radius: 4px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  max-height: 200px;
+  box-shadow: var(--shadow-md),
+              inset 0 1px 0 var(--metal-highlight);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.status-log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.status-log-title {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  background: var(--metal-dark);
+  border-left: 3px solid var(--color-cyan);
+}
+
+.status-log-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-log-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+}
+
+.status-log-clear {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--metal-light) 0%, var(--metal-mid) 100%);
+  border: 1px solid var(--glass-border);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.15s;
+  box-shadow: var(--shadow-sm);
+}
+
+.status-log-clear:hover {
+  background: linear-gradient(180deg, var(--metal-mid) 0%, var(--metal-light) 100%);
+  color: var(--text-secondary);
+}
+
+.status-log-clear:active {
+  box-shadow: var(--shadow-inset);
+  transform: translateY(1px);
+}
+
+.status-log-content {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--metal-dark);
+  border: 1px solid var(--glass-border);
+  border-radius: 2px;
+  padding: 6px;
+  box-shadow: var(--shadow-inset);
+}
+
+.status-log-empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--text-dim);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 11px;
+}
+
+.status-log-entry {
+  padding: 6px 10px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  animation: logEntryAppear 0.3s ease forwards;
+  opacity: 0;
+  transform: translateY(-5px);
+  background: var(--metal-mid);
+  border-left: 3px solid;
+}
+
+@keyframes logEntryAppear {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.status-log-entry.info {
+  background: rgba(0, 168, 204, 0.1);
+  border-left-color: var(--color-cyan);
+}
+
+.status-log-entry.success {
+  background: rgba(0, 179, 65, 0.1);
+  border-left-color: var(--color-green);
+}
+
+.status-log-entry.warning {
+  background: rgba(255, 123, 0, 0.1);
+  border-left-color: var(--color-orange);
+}
+
+.status-log-entry.error {
+  background: rgba(220, 38, 38, 0.1);
+  border-left-color: var(--color-red);
+}
+
+.status-log-icon {
+  font-size: 12px;
+  min-width: 16px;
+  text-align: center;
+}
+
+.status-log-time {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-dim);
+  min-width: 60px;
+  font-size: 9px;
+  padding: 2px 6px;
+  background: var(--metal-dark);
+  border-radius: 2px;
+}
+
+.status-log-message {
+  flex: 1;
+  color: var(--text-secondary);
+}
+
+.status-log-entry.info .status-log-message {
+  color: var(--color-cyan);
+}
+
+.status-log-entry.success .status-log-message {
+  color: var(--color-green);
+}
+
+.status-log-entry.warning .status-log-message {
+  color: var(--color-orange);
+}
+
+.status-log-entry.error .status-log-message {
+  color: var(--color-red);
+}
+
+.status-log-more {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--glass-border);
+  text-align: center;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 9px;
+  color: var(--text-dim);
+}
+
+/* Industrial Scrollbar */
+.status-log-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.status-log-content::-webkit-scrollbar-track {
+  background: var(--metal-dark);
+  border-radius: 0;
+}
+
+.status-log-content::-webkit-scrollbar-thumb {
+  background: var(--metal-light);
+  border-radius: 2px;
+  border: 1px solid var(--metal-dark);
+}
+
+.status-log-content::-webkit-scrollbar-thumb:hover {
+  background: var(--glass-border);
+}
+
+/* ============================================
+   StatusBar - Kompakte einzeilige Anzeige
+   Für Panel-Kontexte (Gang, Prüfpläne)
+   ============================================ */
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  background: var(--metal-dark);
+  border: 1px solid var(--glass-border);
+  border-radius: 4px;
+  border-left: 4px solid;
+  animation: statusBarAppear 0.3s ease forwards;
+  box-shadow: var(--shadow-inset);
+}
+
+@keyframes statusBarAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.status-bar__icon {
+  font-size: 16px;
+  min-width: 24px;
+  text-align: center;
+}
+
+.status-bar__nachricht {
+  flex: 1;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Info - Blau/Cyan (IEC 60073) */
+.status-bar--info {
+  border-left-color: var(--color-cyan);
+  background: rgba(0, 168, 204, 0.1);
+}
+
+.status-bar--info .status-bar__nachricht {
+  color: var(--color-cyan);
+}
+
+/* Warnung - Gelb/Orange (IEC 60073) */
+.status-bar--warnung {
+  border-left-color: var(--color-orange);
+  background: rgba(255, 152, 0, 0.12);
+}
+
+.status-bar--warnung .status-bar__nachricht {
+  color: var(--color-orange);
+}
+
+/* Erfolg - Grün (IEC 60073) */
+.status-bar--erfolg {
+  border-left-color: var(--color-green);
+  background: rgba(0, 230, 118, 0.1);
+}
+
+.status-bar--erfolg .status-bar__nachricht {
+  color: var(--color-green);
+}
+
+/* Fehler - Rot (IEC 60073) */
+.status-bar--fehler {
+  border-left-color: var(--color-red);
+  background: rgba(255, 59, 92, 0.12);
+  animation: statusBarAppear 0.3s ease forwards, statusBarPulse 1s ease infinite;
+}
+
+.status-bar--fehler .status-bar__nachricht {
+  color: var(--color-red);
+}
+
+@keyframes statusBarPulse {
+  0%, 100% { 
+    box-shadow: var(--shadow-inset);
+  }
+  50% { 
+    box-shadow: var(--shadow-inset), 0 0 8px var(--glow-red);
+  }
+}
